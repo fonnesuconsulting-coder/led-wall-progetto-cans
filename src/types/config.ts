@@ -28,6 +28,10 @@ export type CenterStructureMode = 'led_wall_arena' | 'containers';
 
 export type LedProjectionMode = 'split_gaming' | 'playseat_live' | 'arcade_live' | 'brand_visualizer';
 
+export type LedCanopyStyle = 'triangular_faceted' | 'triangular_sail' | 'none';
+
+export type LedCanopyMaterial = 'mirror_membrane' | 'smoked_polycarbonate' | 'white_membrane' | 'anthracite_metal';
+
 export type CameraPreset =
   | 'perspective'
   | 'top'
@@ -47,6 +51,8 @@ export interface StructureConfig {
   ledWallWidth: number; // 2.50 m
   ledWallHeight: number; // 5.00 m
   ledProjectionMode: LedProjectionMode;
+  ledCanopyStyle: LedCanopyStyle;
+  ledCanopyMaterial: LedCanopyMaterial;
   showGamingZones: boolean; // East: 2 Playseat Racing Simulators, West: 2 Upright Arcade Cabinets
 
   // Dimensions (in meters)
@@ -62,6 +68,7 @@ export interface StructureConfig {
   barCounterPlacement: BarCounterPlacement;
   barCounterFinish: BarCounterFinish;
   showBarStools: boolean;
+  showBarFridges: boolean;
 
   // Modular Base Containers + Covered Terrace Modules side-by-side (when centerMode === 'containers')
   showContainers: boolean;
@@ -117,6 +124,8 @@ export const DEFAULT_CONFIG: StructureConfig = {
   ledWallWidth: 2.5,
   ledWallHeight: 5.0,
   ledProjectionMode: 'split_gaming',
+  ledCanopyStyle: 'triangular_faceted',
+  ledCanopyMaterial: 'mirror_membrane',
   showGamingZones: true,
 
   totalWidth: 10.0, // 10.0 x 10.0m pavilion with 4-sided 2.5x5m LED Wall Tower at center
@@ -131,6 +140,7 @@ export const DEFAULT_CONFIG: StructureConfig = {
   barCounterPlacement: 'front_and_back',
   barCounterFinish: 'brushed_steel',
   showBarStools: false,
+  showBarFridges: true,
 
   // Container settings preserved for Saved Projects switching
   showContainers: false,

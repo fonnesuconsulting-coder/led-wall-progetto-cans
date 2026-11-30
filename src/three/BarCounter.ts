@@ -7,6 +7,8 @@ import { BarCounterFinish, StructureConfig } from '../types/config';
 export class BarCounterCluster {
   public group: THREE.Group;
   private counters: THREE.Group[] = [];
+  private ledMaterials: THREE.MeshStandardMaterial[] = [];
+  private ledLights: THREE.PointLight[] = [];
 
   constructor(public config: StructureConfig) {
     this.group = new THREE.Group();
@@ -15,8 +17,11 @@ export class BarCounterCluster {
   }
 
   private build(config: StructureConfig) {
+    this.dispose();
     this.group.clear();
     this.counters = [];
+    this.ledMaterials = [];
+    this.ledLights = [];
 
     if (!config.showBarCounters) return;
 
@@ -160,14 +165,40 @@ export class BarCounterCluster {
       bar.add(bracket);
     }
 
-    // 6. Under-Counter Linear LED Glow Strip
-    const ledStripGeo = new THREE.BoxGeometry(length - 0.1, 0.015, 0.02);
-    const ledStripMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(config.underglowLedColor),
+    // 6. Integrated Linear LED Strips (Under-Countertop + Toe-Kick Floor Underglow) & Ambient Glow Lights
+    const barLedHex = config.barUnderglowColor || '#f59e0b';
+    const barLedCol = new THREE.Color(barLedHex);
+    const barIntensity = config.barUnderglowIntensity ?? 1.8;
+    const isNight = config.environmentMode === 'night';
+    const ledEmissive = barIntensity > 0 ? barIntensity * (isNight ? 1.75 : 1.05) : 0;
+
+    const ledStripMat = new THREE.MeshStandardMaterial({
+      color: barIntensity > 0 ? barLedCol.clone().multiplyScalar(0.35) : new THREE.Color(0x1e293b),
+      emissive: barLedCol,
+      emissiveIntensity: ledEmissive,
+      roughness: 0.25,
+      metalness: 0.15,
     });
+    this.ledMaterials.push(ledStripMat);
+
+    const ledStripGeo = new THREE.BoxGeometry(length - 0.1, 0.018, 0.022);
     const ledStrip = new THREE.Mesh(ledStripGeo, ledStripMat);
-    ledStrip.position.set(0, height - topThickness - 0.01, depth / 2 + 0.01);
+    ledStrip.position.set(0, height - topThickness - 0.012, depth / 2 + 0.012);
     bar.add(ledStrip);
+
+    const kickLedGeo = new THREE.BoxGeometry(length - 0.16, 0.016, 0.02);
+    const kickLed = new THREE.Mesh(kickLedGeo, ledStripMat);
+    kickLed.position.set(0, 0.014, depth / 2 - 0.015);
+    bar.add(kickLed);
+
+    // Subtle colored wash lights projecting onto bar front & pavement
+    const lightPower = barIntensity * (isNight ? 0.95 : 0.35);
+    [-length * 0.26, length * 0.26].forEach((lx) => {
+      const pLight = new THREE.PointLight(barLedCol, lightPower, 3.8, 1.8);
+      pLight.position.set(lx, 0.62, depth / 2 + 0.42);
+      bar.add(pLight);
+      this.ledLights.push(pLight);
+    });
 
     // 7. Optional Modern High Bar Stools (6 stools along the 8 meters)
     if (config.showBarStools) {
@@ -275,8 +306,41 @@ export class BarCounterCluster {
   }
 
   public update(config: StructureConfig) {
+    const needsRebuild =
+      this.config.showBarCounters !== config.showBarCounters ||
+      this.config.barCounterLength !== config.barCounterLength ||
+      this.config.barCounterDepth !== config.barCounterDepth ||
+      this.config.barCounterHeight !== config.barCounterHeight ||
+      this.config.barCounterPlacement !== config.barCounterPlacement ||
+      this.config.barCounterFinish !== config.barCounterFinish ||
+      this.config.showBarStools !== config.showBarStools ||
+      this.config.totalWidth !== config.totalWidth;
+
     this.config = config;
-    this.build(config);
+    if (needsRebuild) {
+      this.build(config);
+      return;
+    }
+
+    // Smooth in-place update of Bar LED strips & glow lights
+    const col = new THREE.Color(config.barUnderglowColor || '#f59e0b');
+    const barIntensity = config.barUnderglowIntensity ?? 1.8;
+    const isNight = config.environmentMode === 'night';
+    const ledEmissive = barIntensity > 0 ? barIntensity * (isNight ? 1.75 : 1.05) : 0;
+    const offColor = new THREE.Color(0x1e293b);
+    const activeBase = col.clone().multiplyScalar(0.35);
+
+    this.ledMaterials.forEach((mat) => {
+      mat.color.copy(barIntensity > 0 ? activeBase : offColor);
+      mat.emissive.copy(col);
+      mat.emissiveIntensity = ledEmissive;
+    });
+
+    const lightPower = barIntensity * (isNight ? 0.95 : 0.35);
+    this.ledLights.forEach((l) => {
+      l.color.copy(col);
+      l.intensity = lightPower;
+    });
   }
 
   public setExplodedOffset(factor: number) {

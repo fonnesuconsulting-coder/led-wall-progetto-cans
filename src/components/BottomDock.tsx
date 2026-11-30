@@ -4,6 +4,8 @@ import {
   ContainerColor,
   DeckMaterial,
   EnvironmentMode,
+  LedCanopyMaterial,
+  LedCanopyStyle,
   LedProjectionMode,
   RailingType,
   RoofType,
@@ -100,6 +102,19 @@ export const BottomDock: React.FC<BottomDockProps> = ({
     { id: 'open_sky', name: 'Open Sky con Catenarie Luce' },
   ];
 
+  const ledCanopyStyleOptions: { id: LedCanopyStyle; name: string; sub: string }[] = [
+    { id: 'triangular_faceted', name: 'Triangoli Completi (4 Lati)', sub: 'Coperture tra tutte le barre + travi perimetrali' },
+    { id: 'triangular_sail', name: 'Vele Triangolari Pure', sub: '4 vele a triangolo tra barre esterne e Torre LED' },
+    { id: 'none', name: 'Solo Barre Diagonali', sub: 'Senza teli di copertura' },
+  ];
+
+  const ledCanopyMaterialOptions: { id: LedCanopyMaterial; name: string; hex: string }[] = [
+    { id: 'mirror_membrane', name: 'Telo Specchiato', hex: '#e2e8f0' },
+    { id: 'smoked_polycarbonate', name: 'Policarbonato Fumé', hex: '#64748b' },
+    { id: 'white_membrane', name: 'Vela Bianca PTFE', hex: '#f8fafc' },
+    { id: 'anthracite_metal', name: 'Antracite Opaco', hex: '#1e293b' },
+  ];
+
   const envOptions: { id: EnvironmentMode; name: string; icon: string }[] = [
     { id: 'day', name: 'Giorno Studio', icon: '☀️' },
     { id: 'sunset', name: 'Tramonto Golden', icon: '🌅' },
@@ -184,8 +199,17 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Layers className="w-3.5 h-3.5" />
-              {config.centerMode === 'led_wall_arena' ? 'Pedana & LED' : 'Terrazza & Ferro'}
+              {config.centerMode === 'led_wall_arena' ? (
+                <>
+                  <Lightbulb className="w-3.5 h-3.5 text-cyan-400" />
+                  <span>Luci LED (Torri &amp; Bar)</span>
+                </>
+              ) : (
+                <>
+                  <Layers className="w-3.5 h-3.5" />
+                  <span>Terrazza &amp; Ferro</span>
+                </>
+              )}
             </button>
 
             <button
@@ -288,7 +312,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
 
             <button
               onClick={onReset}
-              title="Ripristina Torre LED Wall 4 Lati (10x10m + 2 Bar + 2 Playseat + 2 Arcade)"
+              title="Ripristina Torre LED Wall 4 Lati (10x10m + 2 Bar + 2 Playseat + 2 Pulsantiere Bizz)"
               className="flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-200 px-2 py-1 hover:bg-slate-800 rounded transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
@@ -345,7 +369,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                       <span>Torre LED Wall 4 Lati + Giochi</span>
                     </div>
                     <div className="text-[10px] text-slate-400 mt-0.5">
-                      Torre 2.50×5.00m al centro · 2 Lati Bar · 2 Playseat (Est) · 2 Arcade (Ovest)
+                      Torre 2.50×5.00m al centro · 2 Lati Bar · 2 Playseat (Est) · 2 Pulsantiere Bizz (Ovest)
                     </div>
                   </div>
                   {config.centerMode === 'led_wall_arena' && (
@@ -393,11 +417,11 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                           Torre LED Wall 4 Lati al Centro ({config.ledWallWidth.toFixed(2)} x {config.ledWallWidth.toFixed(2)} m · H {config.ledWallHeight.toFixed(2)} m)
                         </span>
                         <span className="px-2 py-0.5 text-[10px] bg-sky-500/20 text-sky-300 rounded font-mono font-semibold">
-                          2 Bar · 2 Playseat · 2 Arcade
+                          2 Bar · 2 Playseat · 2 Pulsantiere
                         </span>
                       </div>
                       <div className="text-[11px] text-slate-400 mt-0.5">
-                        Proiezione live su tutti e 4 i lati della torre · Tubi di collegamento alle 4 lattine · Condotti LED a pavimento verso simulatori e arcade
+                        Lati Bar: parte bassa con 2 frigo vetrine nere all&apos;interno · parte alta LED Wall (Lounge/Bar) · Lati Est/Ovest: Playseat &amp; Pulsantiere
                       </div>
                     </div>
                     <label className="flex items-center gap-2 cursor-pointer bg-slate-800/80 hover:bg-slate-700/80 px-2.5 py-1 rounded-lg border border-slate-700 text-xs text-white">
@@ -407,7 +431,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                         onChange={(e) => onChange({ showGamingZones: e.target.checked })}
                         className="w-4 h-4 accent-sky-400 rounded cursor-pointer"
                       />
-                      <span>Attiva Giochi (Playseat + Arcade)</span>
+                      <span>Attiva Giochi (Playseat + Pulsantiere)</span>
                     </label>
                   </div>
 
@@ -415,7 +439,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                   <div className="p-3 bg-slate-900/60 border border-slate-800 rounded-xl space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-slate-200">
-                        Proiezione Live su LED Wall 4 Lati (Da Simulatori &amp; Arcade)
+                        Proiezione Live su LED Wall 4 Lati (Da Simulatori &amp; Pulsantiere Bizz)
                       </span>
                       <span className="text-[10px] font-mono text-sky-400">2.50 × 5.00 m · 4 Facce</span>
                     </div>
@@ -424,8 +448,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                         [
                           {
                             id: 'split_gaming',
-                            title: 'Split Live: Playseat + Arcade',
-                            sub: 'Sopra gara Playseat · Sotto duello Arcade',
+                            title: 'Split Live: Playseat + Bizz',
+                            sub: 'Sopra gara Playseat · Sotto sfida Pulsantiere',
                           },
                           {
                             id: 'playseat_live',
@@ -434,8 +458,8 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                           },
                           {
                             id: 'arcade_live',
-                            title: 'Arcade Duel Live',
-                            sub: 'Gameplay retro synthwave su 4 lati',
+                            title: 'Bizz Buzzer Live',
+                            sub: 'Sfida pulsanti bizz colorati su LED Wall',
                           },
                           {
                             id: 'brand_visualizer',
@@ -460,6 +484,57 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                     </div>
                   </div>
 
+                  {/* Coperture Triangolari sul Tetto (Torre LED <-> 4 Lattine) */}
+                  <div className="p-3 bg-slate-900/60 border border-slate-800 rounded-xl space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-slate-200">
+                        Coperture a Triangolo sul Tetto (Tra Barre, Torre LED &amp; 4 Lattine)
+                      </span>
+                      <span className="text-[10px] font-mono text-sky-400">
+                        4 Lati + Barre Perimetrali
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {ledCanopyStyleOptions.map((opt) => (
+                        <button
+                          key={opt.id}
+                          onClick={() => onChange({ ledCanopyStyle: opt.id })}
+                          className={`p-2 rounded-xl border text-left transition-all cursor-pointer ${
+                            config.ledCanopyStyle === opt.id
+                              ? 'bg-sky-500/20 border-sky-400/70 text-sky-200'
+                              : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:text-white'
+                          }`}
+                        >
+                          <div className="text-[11px] font-bold">{opt.name}</div>
+                          <div className="text-[10px] text-slate-400 mt-0.5">{opt.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+
+                    {config.ledCanopyStyle !== 'none' && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1.5 border-t border-slate-800/80">
+                        <span className="text-[11px] text-slate-400 font-medium">Finitura Telo:</span>
+                        {ledCanopyMaterialOptions.map((m) => (
+                          <button
+                            key={m.id}
+                            onClick={() => onChange({ ledCanopyMaterial: m.id })}
+                            className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-medium transition-all cursor-pointer ${
+                              config.ledCanopyMaterial === m.id
+                                ? 'bg-sky-500/20 border-sky-400/70 text-white'
+                                : 'bg-slate-950/50 border-slate-800 text-slate-400 hover:text-white'
+                            }`}
+                          >
+                            <span
+                              className="w-3 h-3 rounded-full border border-white/30"
+                              style={{ backgroundColor: m.hex }}
+                            />
+                            <span>{m.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
                   {/* Gaming Zones Summary Cards */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
                     <div className="p-3 bg-slate-900/50 rounded-xl border border-slate-800/80 space-y-1">
@@ -475,10 +550,10 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                     <div className="p-3 bg-slate-900/50 rounded-xl border border-slate-800/80 space-y-1">
                       <div className="font-semibold text-pink-300 flex items-center gap-1.5">
                         <Gamepad2 className="w-4 h-4" />
-                        <span>Lato Ovest (-X): 2 Cabinati Arcade Upright</span>
+                        <span>Lato Ovest (-X): 2 Basi per Pulsantiera Bizz (50×50cm · H 1.00m)</span>
                       </div>
                       <div className="text-[11px] text-slate-400 leading-relaxed">
-                        Due cabinati arcade upright con doppio joystick, pulsanti illuminati, marquee retroilluminato e proiezione live collegata direttamente alla faccia Ovest del LED Wall.
+                        Due basi a parallelepipedo alte 1.00m (sezione 0.50×0.50m) con 5 bottoni bizz colorati illuminati sulla sommità (rosso, ciano, giallo, verde e magenta centrale) e proiezione live sul LED Wall.
                       </div>
                     </div>
                   </div>
@@ -752,11 +827,24 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800/80">
                 <label className="flex items-center justify-between p-2.5 bg-slate-900/60 border border-slate-800 rounded-xl cursor-pointer">
                   <div>
-                    <div className="text-xs text-slate-200 font-medium">Sgabelli Alti di Design (6 per banco)</div>
-                    <div className="text-[10px] text-slate-400">Postazioni clienti con seduta H 78cm e poggiapiedi</div>
+                    <div className="text-xs text-slate-200 font-medium">Frigo Vetrine Nere (2 / Lato)</div>
+                    <div className="text-[10px] text-slate-400">Incassati nella parte bassa sotto il LED Wall</div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={config.showBarFridges}
+                    onChange={(e) => onChange({ showBarFridges: e.target.checked })}
+                    className="w-4 h-4 accent-amber-400 rounded cursor-pointer"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-2.5 bg-slate-900/60 border border-slate-800 rounded-xl cursor-pointer">
+                  <div>
+                    <div className="text-xs text-slate-200 font-medium">Sgabelli Alti di Design (6 / banco)</div>
+                    <div className="text-[10px] text-slate-400">Seduta H 78cm e poggiapiedi</div>
                   </div>
                   <input
                     type="checkbox"
@@ -774,120 +862,489 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                     </div>
                   </div>
                   <span className="text-[10px] bg-slate-800 text-slate-300 px-2 py-1 rounded font-mono">
-                    {Math.round(config.barCounterLength)} Moduli / Lato
+                    {Math.round(config.barCounterLength)} Moduli
+                  </span>
+                </div>
+              </div>
+
+              {/* Compact Bar LED Color & Intensity Quick Control */}
+              <div className="p-3 bg-slate-900/70 border border-slate-800 rounded-xl flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-2">
+                  <Lightbulb className="w-4 h-4 text-amber-400 shrink-0" />
+                  <div>
+                    <div className="text-xs font-semibold text-white">LED Integrati nei Banchi Bar</div>
+                    <div className="text-[10px] text-slate-400">Strip sottotop + fascio a terra</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {[
+                    { hex: '#f59e0b', name: 'Ambra' },
+                    { hex: '#38bdf8', name: 'Ciano' },
+                    { hex: '#ec4899', name: 'Magenta' },
+                    { hex: '#10b981', name: 'Smeraldo' },
+                    { hex: '#ef4444', name: 'Rosso' },
+                    { hex: '#ffffff', name: 'Bianco' },
+                  ].map((c) => (
+                    <button
+                      key={c.hex}
+                      onClick={() =>
+                        onChange({
+                          barUnderglowColor: c.hex,
+                          barUnderglowIntensity: config.barUnderglowIntensity > 0 ? config.barUnderglowIntensity : 1.8,
+                        })
+                      }
+                      title={c.name}
+                      className={`w-5 h-5 rounded-full border transition-transform cursor-pointer ${
+                        config.barUnderglowColor.toLowerCase() === c.hex
+                          ? 'scale-110 border-white ring-1 ring-white/50'
+                          : 'border-slate-700 opacity-75 hover:opacity-100'
+                      }`}
+                      style={{ backgroundColor: c.hex }}
+                    />
+                  ))}
+                  <input
+                    type="color"
+                    value={config.barUnderglowColor}
+                    onChange={(e) =>
+                      onChange({
+                        barUnderglowColor: e.target.value,
+                        barUnderglowIntensity: config.barUnderglowIntensity > 0 ? config.barUnderglowIntensity : 1.8,
+                      })
+                    }
+                    title="Colore personalizzato LED Bar"
+                    className="w-6 h-5 rounded border border-slate-700 bg-slate-950 cursor-pointer p-0"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2.5 min-w-[200px] flex-1 max-w-[260px]">
+                  <span className="text-[11px] text-slate-300 shrink-0">Intensità</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="3.0"
+                    step="0.1"
+                    value={config.barUnderglowIntensity}
+                    onChange={(e) => onChange({ barUnderglowIntensity: parseFloat(e.target.value) })}
+                    className="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+                  />
+                  <span className="text-[11px] font-mono text-amber-300 font-semibold w-10 text-right">
+                    {config.barUnderglowIntensity.toFixed(1)}x
                   </span>
                 </div>
               </div>
             </div>
           )}
 
-          {/* TAB 2: TERRAZZA & FERRO */}
+          {/* TAB 2: LUCI LED (TORRI & BAR) / TERRAZZA & FERRO */}
           {activeTab === 'terrace' && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <div>
-                <label className="text-xs font-medium text-slate-300 mb-2 block">
-                  Parapetti Terrazza sul Tetto
-                </label>
-                <div className="space-y-1.5">
-                  {railingOptions.map((r) => (
-                    <button
-                      key={r.id}
-                      onClick={() => onChange({ railingType: r.id })}
-                      className={`w-full text-left p-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-start justify-between ${
-                        config.railingType === r.id
-                          ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
-                          : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
-                      }`}
-                    >
-                      <div>
-                        <div className="font-semibold text-slate-200">{r.name}</div>
-                        <div className="text-[10px] text-slate-400 mt-0.5">{r.desc}</div>
+            <div className="space-y-4">
+              {config.centerMode === 'containers' && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                  <div>
+                    <label className="text-xs font-medium text-slate-300 mb-2 block">
+                      Parapetti Terrazza sul Tetto
+                    </label>
+                    <div className="space-y-1.5">
+                      {railingOptions.map((r) => (
+                        <button
+                          key={r.id}
+                          onClick={() => onChange({ railingType: r.id })}
+                          className={`w-full text-left p-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer flex items-start justify-between ${
+                            config.railingType === r.id
+                              ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
+                              : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                          }`}
+                        >
+                          <div>
+                            <div className="font-semibold text-slate-200">{r.name}</div>
+                            <div className="text-[10px] text-slate-400 mt-0.5">{r.desc}</div>
+                          </div>
+                          {config.railingType === r.id && <span className="text-sky-400 text-xs font-bold">✓</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-300 mb-2 block">
+                      Materiale Pavimentazione Tetto Container
+                    </label>
+                    <div className="space-y-1.5">
+                      {deckOptions.map((d) => (
+                        <button
+                          key={d.id}
+                          onClick={() => onChange({ deckMaterial: d.id })}
+                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
+                            config.deckMaterial === d.id
+                              ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
+                              : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                          }`}
+                        >
+                          <span>{d.name}</span>
+                          {config.deckMaterial === d.id && <span className="text-sky-400 text-xs">✓</span>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-medium text-slate-300 mb-2 block">
+                      Arredi Rooftop &amp; LED Sottopiano
+                    </label>
+                    <div className="space-y-1.5 mb-3">
+                      {stagingOptions.map((s) => (
+                        <button
+                          key={s.id}
+                          onClick={() => onChange({ staging: s.id })}
+                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
+                            config.staging === s.id
+                              ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
+                              : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                          }`}
+                        >
+                          <span>{s.name}</span>
+                          {config.staging === s.id && <span className="text-sky-400 text-xs">✓</span>}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs text-rose-300 font-semibold">Linee LED Rosse Tetto Terrazza</span>
+                        <button
+                          onClick={() => onChange({ terraceRoofLedEnabled: !config.terraceRoofLedEnabled })}
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded cursor-pointer ${
+                            config.terraceRoofLedEnabled ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-500'
+                          }`}
+                        >
+                          {config.terraceRoofLedEnabled ? 'ATTIVO' : 'SPENTO'}
+                        </button>
                       </div>
-                      {config.railingType === r.id && <span className="text-sky-400 text-xs font-bold">✓</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
 
-              <div>
-                <label className="text-xs font-medium text-slate-300 mb-2 block">
-                  Materiale Pavimentazione Tetto Container
-                </label>
-                <div className="space-y-1.5">
-                  {deckOptions.map((d) => (
-                    <button
-                      key={d.id}
-                      onClick={() => onChange({ deckMaterial: d.id })}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
-                        config.deckMaterial === d.id
-                          ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
-                          : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
-                      }`}
-                    >
-                      <span>{d.name}</span>
-                      {config.deckMaterial === d.id && <span className="text-sky-400 text-xs">✓</span>}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-medium text-slate-300 mb-2 block">
-                  Arredi Rooftop & LED Sottopiano
-                </label>
-                <div className="space-y-1.5 mb-3">
-                  {stagingOptions.map((s) => (
-                    <button
-                      key={s.id}
-                      onClick={() => onChange({ staging: s.id })}
-                      className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
-                        config.staging === s.id
-                          ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
-                          : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
-                      }`}
-                    >
-                      <span>{s.name}</span>
-                      {config.staging === s.id && <span className="text-sky-400 text-xs">✓</span>}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="pt-2 border-t border-slate-800/80 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-rose-300 font-semibold">Linee LED Rosse Tetto Terrazza</span>
-                    <button
-                      onClick={() => onChange({ terraceRoofLedEnabled: !config.terraceRoofLedEnabled })}
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded cursor-pointer ${
-                        config.terraceRoofLedEnabled ? 'bg-rose-500/25 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-500'
-                      }`}
-                    >
-                      {config.terraceRoofLedEnabled ? 'ATTIVO' : 'SPENTO'}
-                    </button>
+                      <div className="flex items-center justify-between pt-1 border-t border-slate-800/50">
+                        <span className="text-xs text-slate-300">Neon LED Sottopiano</span>
+                        <button
+                          onClick={() => onChange({ underglowEnabled: !config.underglowEnabled })}
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded cursor-pointer ${
+                            config.underglowEnabled ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-500'
+                          }`}
+                        >
+                          {config.underglowEnabled ? 'ATTIVO' : 'SPENTO'}
+                        </button>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {ledColors.map((c) => (
+                          <button
+                            key={c.hex}
+                            onClick={() => onChange({ underglowLedColor: c.hex, underglowEnabled: true })}
+                            title={c.name}
+                            className={`w-6 h-6 rounded-full border transition-all cursor-pointer ${
+                              config.underglowLedColor === c.hex ? 'scale-110 border-white' : 'border-transparent opacity-70'
+                            }`}
+                            style={{ backgroundColor: c.hex }}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
+                </div>
+              )}
 
-                  <div className="flex items-center justify-between pt-1 border-t border-slate-800/50">
-                    <span className="text-xs text-slate-300">Neon LED Sottopiano</span>
-                    <button
-                      onClick={() => onChange({ underglowEnabled: !config.underglowEnabled })}
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded cursor-pointer ${
-                        config.underglowEnabled ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-500'
-                      }`}
-                    >
-                      {config.underglowEnabled ? 'ATTIVO' : 'SPENTO'}
-                    </button>
-                  </div>
+              {/* Dedicated LED Control Panel: Integrated Tower LEDs + Bar Counter LEDs */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80">
                   <div className="flex items-center gap-2">
-                    {ledColors.map((c) => (
+                    <Lightbulb className="w-4 h-4 text-cyan-400" />
+                    <div>
+                      <div className="text-xs font-bold text-white">
+                        Pannello Luci LED Integrate (4 Torri a Lattina &amp; Banchi Bar)
+                      </div>
+                      <div className="text-[10px] text-slate-400">
+                        Regola colore RGB e intensità per anelli/faretti LED delle torri e strip luminose lungo i banchi bar
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() =>
+                        onChange({
+                          barUnderglowColor: config.towerSpotlightColor,
+                          barUnderglowIntensity: config.barUnderglowIntensity > 0 ? config.barUnderglowIntensity : 1.8,
+                          towerSpotlightEnabled: true,
+                        })
+                      }
+                      className="px-2.5 py-1 text-[11px] font-medium bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 rounded-lg transition-colors cursor-pointer"
+                    >
+                      Sincronizza Colori
+                    </button>
+                    <button
+                      onClick={() =>
+                        onChange({
+                          towerSpotlightEnabled: true,
+                          towerSpotlightIntensity: 6.0,
+                          barUnderglowIntensity: 2.4,
+                        })
+                      }
+                      className="px-2.5 py-1 text-[11px] font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 rounded-lg transition-colors cursor-pointer"
+                    >
+                      Massima Resa
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* Card 1: Tower Integrated LEDs */}
+                  <div className="p-3.5 bg-slate-900/70 border border-slate-800 rounded-xl space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-xs font-bold text-cyan-300">
+                          LED Integrati nelle 4 Torri a Lattina
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          Anelli base, collare superiore, corona &amp; faretti uplight
+                        </div>
+                      </div>
                       <button
-                        key={c.hex}
-                        onClick={() => onChange({ underglowLedColor: c.hex, underglowEnabled: true })}
-                        title={c.name}
-                        className={`w-6 h-6 rounded-full border transition-all cursor-pointer ${
-                          config.underglowLedColor === c.hex ? 'scale-110 border-white' : 'border-transparent opacity-70'
+                        onClick={() => onChange({ towerSpotlightEnabled: !config.towerSpotlightEnabled })}
+                        className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg border cursor-pointer transition-colors ${
+                          config.towerSpotlightEnabled
+                            ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50'
+                            : 'bg-slate-800 text-slate-400 border-slate-700'
                         }`}
-                        style={{ backgroundColor: c.hex }}
+                      >
+                        {config.towerSpotlightEnabled ? 'ATTIVI' : 'SPENTI'}
+                      </button>
+                    </div>
+
+                    {/* Tower LED Intensity */}
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-slate-300 font-medium">Intensità LED Torri</span>
+                        <span className="font-mono text-cyan-400 font-bold">
+                          {config.towerSpotlightEnabled ? `${config.towerSpotlightIntensity.toFixed(1)} / 8.0` : 'SPENTI'}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="8.0"
+                        step="0.25"
+                        value={config.towerSpotlightEnabled ? config.towerSpotlightIntensity : 0}
+                        onChange={(e) => {
+                          const val = parseFloat(e.target.value);
+                          onChange({
+                            towerSpotlightIntensity: val,
+                            towerSpotlightEnabled: val > 0,
+                          });
+                        }}
+                        className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
                       />
-                    ))}
+                      <div className="flex justify-between gap-1 mt-1.5 text-[10px]">
+                        {[
+                          { label: 'Soffusa', val: 2.0 },
+                          { label: 'Standard', val: 3.5 },
+                          { label: 'Evento', val: 6.0 },
+                          { label: 'Max', val: 8.0 },
+                        ].map((p) => (
+                          <button
+                            key={p.label}
+                            onClick={() => onChange({ towerSpotlightIntensity: p.val, towerSpotlightEnabled: true })}
+                            className="flex-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition-colors"
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Tower LED Color Picker + Swatches */}
+                    <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-300 font-medium">Colore LED Torri</span>
+                        <span className="font-mono text-[11px] text-slate-400 uppercase">
+                          {config.towerSpotlightColor}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[
+                          { hex: '#38bdf8', name: 'Ciano Ghiaccio' },
+                          { hex: '#ffffff', name: 'Bianco Puro' },
+                          { hex: '#f59e0b', name: 'Ambra Oro' },
+                          { hex: '#ec4899', name: 'Magenta' },
+                          { hex: '#10b981', name: 'Smeraldo' },
+                          { hex: '#2563eb', name: 'Blu Royal' },
+                          { hex: '#ef4444', name: 'Rosso' },
+                        ].map((c) => (
+                          <button
+                            key={c.hex}
+                            onClick={() => onChange({ towerSpotlightColor: c.hex, towerSpotlightEnabled: true })}
+                            title={c.name}
+                            className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
+                              config.towerSpotlightColor.toLowerCase() === c.hex
+                                ? 'scale-110 border-white ring-1 ring-white/60'
+                                : 'border-slate-700 opacity-75 hover:opacity-100'
+                            }`}
+                            style={{ backgroundColor: c.hex }}
+                          />
+                        ))}
+                        <label
+                          className="flex items-center gap-1.5 px-2 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer text-[10px] text-slate-300 ml-auto"
+                          title="Scegli qualsiasi colore RGB per le torri"
+                        >
+                          <input
+                            type="color"
+                            value={config.towerSpotlightColor}
+                            onChange={(e) => onChange({ towerSpotlightColor: e.target.value, towerSpotlightEnabled: true })}
+                            className="w-4 h-4 bg-transparent border-0 p-0 cursor-pointer"
+                          />
+                          <span>RGB</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Beam Spread */}
+                    <div className="pt-1">
+                      <div className="flex justify-between text-[11px] mb-1">
+                        <span className="text-slate-400">Apertura Fascio Faretti</span>
+                        <span className="font-mono text-cyan-300">{config.towerSpotlightAngle}°</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="20"
+                        max="70"
+                        step="5"
+                        disabled={!config.towerSpotlightEnabled}
+                        value={config.towerSpotlightAngle}
+                        onChange={(e) => onChange({ towerSpotlightAngle: parseInt(e.target.value, 10) })}
+                        className="w-full accent-cyan-400 cursor-pointer h-1 bg-slate-800 rounded-lg disabled:opacity-40"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Card 2: Bar Counter Integrated LEDs */}
+                  <div className="p-3.5 bg-slate-900/70 border border-slate-800 rounded-xl space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-xs font-bold text-amber-300">
+                          LED Integrati lungo i Banchi Bar
+                        </div>
+                        <div className="text-[10px] text-slate-400">
+                          Strip lineare sottotop + fascio luminoso zoccolo a terra
+                        </div>
+                      </div>
+                      <button
+                        onClick={() =>
+                          onChange({
+                            barUnderglowIntensity: config.barUnderglowIntensity > 0 ? 0 : 1.8,
+                          })
+                        }
+                        className={`px-2.5 py-1 text-[10px] font-mono font-bold rounded-lg border cursor-pointer transition-colors ${
+                          config.barUnderglowIntensity > 0
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                        }`}
+                      >
+                        {config.barUnderglowIntensity > 0 ? 'ATTIVI' : 'SPENTI'}
+                      </button>
+                    </div>
+
+                    {/* Bar LED Intensity */}
+                    <div>
+                      <div className="flex justify-between text-xs mb-1">
+                        <span className="text-slate-300 font-medium">Intensità LED Banchi Bar</span>
+                        <span className="font-mono text-amber-400 font-bold">
+                          {config.barUnderglowIntensity > 0 ? `${config.barUnderglowIntensity.toFixed(1)} / 3.0` : 'SPENTI'}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min="0"
+                        max="3.0"
+                        step="0.1"
+                        value={config.barUnderglowIntensity}
+                        onChange={(e) => onChange({ barUnderglowIntensity: parseFloat(e.target.value) })}
+                        className="w-full accent-amber-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+                      />
+                      <div className="flex justify-between gap-1 mt-1.5 text-[10px]">
+                        {[
+                          { label: 'Spento', val: 0 },
+                          { label: 'Soffusa', val: 0.8 },
+                          { label: 'Standard', val: 1.8 },
+                          { label: 'Max', val: 3.0 },
+                        ].map((p) => (
+                          <button
+                            key={p.label}
+                            onClick={() => onChange({ barUnderglowIntensity: p.val })}
+                            className="flex-1 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer transition-colors"
+                          >
+                            {p.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Bar LED Color Picker + Swatches */}
+                    <div className="pt-2 border-t border-slate-800/80 space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-300 font-medium">Colore LED Banchi Bar</span>
+                        <span className="font-mono text-[11px] text-slate-400 uppercase">
+                          {config.barUnderglowColor}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {[
+                          { hex: '#f59e0b', name: 'Ambra Caldo' },
+                          { hex: '#38bdf8', name: 'Ciano Ghiaccio' },
+                          { hex: '#ec4899', name: 'Magenta' },
+                          { hex: '#10b981', name: 'Smeraldo' },
+                          { hex: '#ef4444', name: 'Rosso' },
+                          { hex: '#ffffff', name: 'Bianco Freddo' },
+                          { hex: '#a855f7', name: 'Viola' },
+                        ].map((c) => (
+                          <button
+                            key={c.hex}
+                            onClick={() =>
+                              onChange({
+                                barUnderglowColor: c.hex,
+                                barUnderglowIntensity: config.barUnderglowIntensity > 0 ? config.barUnderglowIntensity : 1.8,
+                              })
+                            }
+                            title={c.name}
+                            className={`w-6 h-6 rounded-full border transition-transform cursor-pointer ${
+                              config.barUnderglowColor.toLowerCase() === c.hex
+                                ? 'scale-110 border-white ring-1 ring-white/60'
+                                : 'border-slate-700 opacity-75 hover:opacity-100'
+                            }`}
+                            style={{ backgroundColor: c.hex }}
+                          />
+                        ))}
+                        <label
+                          className="flex items-center gap-1.5 px-2 py-0.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer text-[10px] text-slate-300 ml-auto"
+                          title="Scegli qualsiasi colore RGB per i banchi bar"
+                        >
+                          <input
+                            type="color"
+                            value={config.barUnderglowColor}
+                            onChange={(e) =>
+                              onChange({
+                                barUnderglowColor: e.target.value,
+                                barUnderglowIntensity: config.barUnderglowIntensity > 0 ? config.barUnderglowIntensity : 1.8,
+                              })
+                            }
+                            className="w-4 h-4 bg-transparent border-0 p-0 cursor-pointer"
+                          />
+                          <span>RGB</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="text-[10px] text-slate-400 pt-1">
+                      {config.showBarCounters
+                        ? `Attivo su tutte le Station Bar (${barSidesText} · ${config.barCounterLength.toFixed(0)}m ciascuna)`
+                        : 'Attiva i banchi bar nella scheda Station Bar per vedere le luci sul banco'}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -943,7 +1400,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-400 bg-slate-900/60 p-2 rounded-lg border border-slate-800">
-                      Torre centrale 2.50×2.50m alta 5.00m con 4 schermi LED attivi, collegata alle 4 lattine; lato Est 2 Playseat e lato Ovest 2 Arcade.
+                      Torre centrale 2.50×2.50m alta 5.00m con 4 schermi LED attivi, collegata alle 4 lattine; lato Est 2 Playseat e lato Ovest 2 basi per pulsantiera bizz (50×50cm H1m).
                     </div>
                   </>
                 ) : (
@@ -1321,47 +1778,100 @@ export const BottomDock: React.FC<BottomDockProps> = ({
                 {/* Right Column: Roof / Pergola & View Options */}
                 <div className="space-y-3.5">
                   <div className="p-3.5 bg-slate-900/60 rounded-xl border border-slate-800 space-y-2.5">
-                    <label className="text-xs font-bold text-white block">
-                      Copertura Superiore Padiglione
-                    </label>
-                    <div className="space-y-1.5">
-                      {roofOptions.map((r) => (
-                        <button
-                          key={r.id}
-                          onClick={() => onChange({ roofType: r.id })}
-                          className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
-                            config.roofType === r.id
-                              ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
-                              : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
-                          }`}
-                        >
-                          <span>{r.name}</span>
-                          {config.roofType === r.id && <span className="text-sky-400 text-xs">✓</span>}
-                        </button>
-                      ))}
-                    </div>
+                    {config.centerMode === 'led_wall_arena' ? (
+                      <>
+                        <label className="text-xs font-bold text-white block">
+                          Coperture Triangolari Tetto (Torre LED ↔ 4 Lattine)
+                        </label>
+                        <div className="space-y-1.5">
+                          {ledCanopyStyleOptions.map((opt) => (
+                            <button
+                              key={opt.id}
+                              onClick={() => onChange({ ledCanopyStyle: opt.id })}
+                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
+                                config.ledCanopyStyle === opt.id
+                                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
+                                  : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                              }`}
+                            >
+                              <span>{opt.name}</span>
+                              {config.ledCanopyStyle === opt.id && <span className="text-sky-400 text-xs">✓</span>}
+                            </button>
+                          ))}
+                        </div>
 
-                    {config.roofType === 'bioclimatic_pergola' && (
-                      <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
-                        <div className="flex justify-between text-xs">
-                          <span className="text-slate-300 font-medium">Orientamento Lamelle Pergola</span>
-                          <span className="font-mono text-sky-400 font-semibold">{config.louverAngle}°</span>
+                        {config.ledCanopyStyle !== 'none' && (
+                          <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                            <span className="text-[11px] font-medium text-slate-300 block">
+                              Materiale Telo / Pannelli Triangolari
+                            </span>
+                            <div className="grid grid-cols-2 gap-1.5">
+                              {ledCanopyMaterialOptions.map((m) => (
+                                <button
+                                  key={m.id}
+                                  onClick={() => onChange({ ledCanopyMaterial: m.id })}
+                                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-all cursor-pointer ${
+                                    config.ledCanopyMaterial === m.id
+                                      ? 'bg-sky-500/20 border-sky-400/60 text-white'
+                                      : 'bg-slate-900/60 border-slate-800 text-slate-400 hover:text-white'
+                                  }`}
+                                >
+                                  <span
+                                    className="w-3 h-3 rounded-full border border-white/30 shrink-0"
+                                    style={{ backgroundColor: m.hex }}
+                                  />
+                                  <span className="truncate">{m.name}</span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <label className="text-xs font-bold text-white block">
+                          Copertura Superiore Padiglione
+                        </label>
+                        <div className="space-y-1.5">
+                          {roofOptions.map((r) => (
+                            <button
+                              key={r.id}
+                              onClick={() => onChange({ roofType: r.id })}
+                              className={`w-full text-left px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center justify-between ${
+                                config.roofType === r.id
+                                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/50'
+                                  : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'
+                              }`}
+                            >
+                              <span>{r.name}</span>
+                              {config.roofType === r.id && <span className="text-sky-400 text-xs">✓</span>}
+                            </button>
+                          ))}
                         </div>
-                        <input
-                          type="range"
-                          min="0"
-                          max="90"
-                          step="5"
-                          value={config.louverAngle}
-                          onChange={(e) => onChange({ louverAngle: parseInt(e.target.value, 10) })}
-                          className="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
-                        />
-                        <div className="flex justify-between text-[10px] text-slate-500">
-                          <span>0° (Chiuso)</span>
-                          <span>45° (Ombra filtrata)</span>
-                          <span>90° (Aperto cielo)</span>
-                        </div>
-                      </div>
+
+                        {config.roofType === 'bioclimatic_pergola' && (
+                          <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                            <div className="flex justify-between text-xs">
+                              <span className="text-slate-300 font-medium">Orientamento Lamelle Pergola</span>
+                              <span className="font-mono text-sky-400 font-semibold">{config.louverAngle}°</span>
+                            </div>
+                            <input
+                              type="range"
+                              min="0"
+                              max="90"
+                              step="5"
+                              value={config.louverAngle}
+                              onChange={(e) => onChange({ louverAngle: parseInt(e.target.value, 10) })}
+                              className="w-full accent-sky-400 cursor-pointer h-1.5 bg-slate-800 rounded-lg"
+                            />
+                            <div className="flex justify-between text-[10px] text-slate-500">
+                              <span>0° (Chiuso)</span>
+                              <span>45° (Ombra filtrata)</span>
+                              <span>90° (Aperto cielo)</span>
+                            </div>
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
 

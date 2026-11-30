@@ -7,6 +7,8 @@ import { TerraceStructure } from './TerraceStructure';
 import { ContainerCluster } from './ContainerCluster';
 import { BarCounterCluster } from './BarCounter';
 import { LedWallTower } from './LedWallTower';
+import { LedCanopyRoof } from './LedCanopyRoof';
+import { BarFridgesCluster } from './BarFridgesCluster';
 import { GamingZonesCluster } from './GamingZonesCluster';
 import { createStarrySkyTexture, StarfieldDome } from './StarrySky';
 
@@ -29,7 +31,9 @@ export class SceneManager {
   private terraceStructure!: TerraceStructure;
   private containerCluster?: ContainerCluster;
   private barCounterCluster?: BarCounterCluster;
+  private barFridgesCluster?: BarFridgesCluster;
   private ledWallTower?: LedWallTower;
+  private ledCanopyRoof?: LedCanopyRoof;
   private gamingZonesCluster?: GamingZonesCluster;
 
   // Lighting
@@ -111,6 +115,7 @@ export class SceneManager {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.setSize(container.clientWidth, container.clientHeight);
+    this.renderer.domElement.style.borderColor = '#f9f3f1';
     container.appendChild(this.renderer.domElement);
 
     // 2. Scene & Camera Setup
@@ -222,7 +227,16 @@ export class SceneManager {
       this.rimLight.color.setHex(0x93c5fd);
       this.rimLight.intensity = 0.9;
 
-      this.towerUplights.forEach((u) => (u.intensity = 0));
+      const spotColor = new THREE.Color(this.config.towerSpotlightColor || '#38bdf8');
+      const spotIntensity = this.config.towerSpotlightEnabled
+        ? (this.config.towerSpotlightIntensity ?? 3.5) * 0.25
+        : 0;
+      const spotAngle = THREE.MathUtils.degToRad(this.config.towerSpotlightAngle || 45);
+      this.towerUplights.forEach((u) => {
+        u.color.copy(spotColor);
+        u.intensity = spotIntensity;
+        u.angle = spotAngle;
+      });
     } else if (mode === 'sunset') {
       this.scene.background = new THREE.Color(0x271424);
       this.scene.fog = new THREE.Fog(0x271424, 25, 75);
@@ -243,9 +257,11 @@ export class SceneManager {
       const spotIntensity = this.config.towerSpotlightEnabled
         ? (this.config.towerSpotlightIntensity ?? 3.5) * 0.8
         : 0;
+      const spotAngle = THREE.MathUtils.degToRad(this.config.towerSpotlightAngle || 45);
       this.towerUplights.forEach((u) => {
         u.color.copy(spotColor);
         u.intensity = spotIntensity;
+        u.angle = spotAngle;
       });
     } else {
       // MODALITÀ NOTTURNA:
@@ -275,10 +291,12 @@ export class SceneManager {
       const spotIntensity = this.config.towerSpotlightEnabled
         ? (this.config.towerSpotlightIntensity ?? 3.5) * 2.4
         : 0;
+      const spotAngle = THREE.MathUtils.degToRad(this.config.towerSpotlightAngle || 45);
 
       this.towerUplights.forEach((u) => {
         u.color.copy(spotColor);
         u.intensity = spotIntensity;
+        u.angle = spotAngle;
         u.distance = 22;
       });
     }
@@ -314,6 +332,12 @@ export class SceneManager {
       this.ledWallTower = undefined;
     }
 
+    if (this.ledCanopyRoof) {
+      this.scene.remove(this.ledCanopyRoof.group);
+      this.ledCanopyRoof.dispose();
+      this.ledCanopyRoof = undefined;
+    }
+
     if (this.gamingZonesCluster) {
       this.scene.remove(this.gamingZonesCluster.group);
       this.gamingZonesCluster.dispose();
@@ -324,6 +348,12 @@ export class SceneManager {
       this.scene.remove(this.barCounterCluster.group);
       this.barCounterCluster.dispose();
       this.barCounterCluster = undefined;
+    }
+
+    if (this.barFridgesCluster) {
+      this.scene.remove(this.barFridgesCluster.group);
+      this.barFridgesCluster.dispose();
+      this.barFridgesCluster = undefined;
     }
 
     const maxAnisotropy = this.renderer.capabilities.getMaxAnisotropy();
@@ -358,6 +388,9 @@ export class SceneManager {
       this.ledWallTower = new LedWallTower(this.config, maxAnisotropy);
       this.scene.add(this.ledWallTower.group);
 
+      this.ledCanopyRoof = new LedCanopyRoof(this.config);
+      this.scene.add(this.ledCanopyRoof.group);
+
       if (this.config.showGamingZones) {
         this.gamingZonesCluster = new GamingZonesCluster(this.config, maxAnisotropy);
         this.scene.add(this.gamingZonesCluster.group);
@@ -367,10 +400,15 @@ export class SceneManager {
       this.scene.add(this.containerCluster.group);
     }
 
-    // 4. Bar Counters between the Can Towers
+    // 4. Bar Counters between the Can Towers & Illuminated Black Display Fridges behind bars
     if (this.config.showBarCounters) {
       this.barCounterCluster = new BarCounterCluster(this.config);
       this.scene.add(this.barCounterCluster.group);
+
+      if (isLedArena && this.config.showBarFridges) {
+        this.barFridgesCluster = new BarFridgesCluster(this.config);
+        this.scene.add(this.barFridgesCluster.group);
+      }
     }
 
     // Apply exploded factor
@@ -387,11 +425,17 @@ export class SceneManager {
     if (this.ledWallTower) {
       this.ledWallTower.setExplodedOffset(factor);
     }
+    if (this.ledCanopyRoof) {
+      this.ledCanopyRoof.setExplodedOffset(factor);
+    }
     if (this.gamingZonesCluster) {
       this.gamingZonesCluster.setExplodedOffset(factor);
     }
     if (this.barCounterCluster) {
       this.barCounterCluster.setExplodedOffset(factor);
+    }
+    if (this.barFridgesCluster) {
+      this.barFridgesCluster.setExplodedOffset(factor);
     }
 
     const W = this.config.totalWidth;
@@ -441,7 +485,8 @@ export class SceneManager {
       prev.barCounterHeight !== newConfig.barCounterHeight ||
       prev.barCounterPlacement !== newConfig.barCounterPlacement ||
       prev.barCounterFinish !== newConfig.barCounterFinish ||
-      prev.showBarStools !== newConfig.showBarStools
+      prev.showBarStools !== newConfig.showBarStools ||
+      prev.showBarFridges !== newConfig.showBarFridges
     ) {
       this.buildPavilion();
     } else {
@@ -451,8 +496,10 @@ export class SceneManager {
       this.terraceStructure?.update(newConfig, maxAnisotropy);
       this.containerCluster?.update(newConfig, maxAnisotropy);
       this.ledWallTower?.update(newConfig);
+      this.ledCanopyRoof?.update(newConfig);
       this.gamingZonesCluster?.update(newConfig);
       this.barCounterCluster?.update(newConfig);
+      this.barFridgesCluster?.update(newConfig);
     }
 
     if (prev.louverAngle !== newConfig.louverAngle) {
@@ -465,7 +512,8 @@ export class SceneManager {
       prev.sunLightIntensity !== newConfig.sunLightIntensity ||
       prev.towerSpotlightIntensity !== newConfig.towerSpotlightIntensity ||
       prev.towerSpotlightColor !== newConfig.towerSpotlightColor ||
-      prev.towerSpotlightEnabled !== newConfig.towerSpotlightEnabled
+      prev.towerSpotlightEnabled !== newConfig.towerSpotlightEnabled ||
+      prev.towerSpotlightAngle !== newConfig.towerSpotlightAngle
     ) {
       this.applyEnvironmentMode(newConfig.environmentMode);
     }
@@ -510,16 +558,16 @@ export class SceneManager {
       const ledH = newConfig.ledWallHeight || 5.0;
       const sideOffset = newConfig.totalWidth / 2 - 1.35;
 
-      this.dimensionPoints[3].label = 'Torre LED Wall 4 Lati';
-      this.dimensionPoints[3].value = `${ledW.toFixed(2)} x ${ledW.toFixed(2)} m · H ${ledH.toFixed(2)} m`;
+      this.dimensionPoints[3].label = 'Torre LED (Sopra) + Frigo (Sotto)';
+      this.dimensionPoints[3].value = `${ledW.toFixed(2)}×${ledW.toFixed(2)}m · LED Alto H ${(ledH * 0.46).toFixed(2)}m + 2 Frigo`;
       this.dimensionPoints[4].label = 'Zona Playseat (Lato Est)';
       this.dimensionPoints[4].value = '2 Simulatori Racing → Live su LED';
-      this.dimensionPoints[5].label = 'Zona Arcade (Lato Ovest)';
-      this.dimensionPoints[5].value = '2 Cabinati Arcade → Live su LED';
+      this.dimensionPoints[5].label = 'Pulsantiere Bizz (Lato Ovest)';
+      this.dimensionPoints[5].value = '2 Basi 50×50cm · H 1.00m → Live su LED';
 
       this.dimensionPoints[3].worldPos.set(0, ledH * 0.68, ledW / 2 + 0.25);
       this.dimensionPoints[4].worldPos.set(sideOffset, 1.25, 0);
-      this.dimensionPoints[5].worldPos.set(-sideOffset, 1.95, 0);
+      this.dimensionPoints[5].worldPos.set(-sideOffset, 1.35, 0);
     } else {
       const unitCount = newConfig.containerCount ?? 2;
       const effectiveContainerW = unitCount * 2.438;
@@ -552,9 +600,9 @@ export class SceneManager {
       this.targetCameraPos.set(W * 1.35, 9.5, W * 1.52);
       this.targetLookAt.set(0, 2.2, 0);
     } else if (preset === 'bar_view') {
-      // Direct front angle at eye level facing the bar counter between the front can towers
-      this.targetCameraPos.set(0, 2.1, W * 0.92);
-      this.targetLookAt.set(0, 1.1, W / 2 - 0.6);
+      // Direct front angle framing the bar counter, the 2 tucked lower fridges, and the upper LED Wall
+      this.targetCameraPos.set(0, 2.25, W * 0.96);
+      this.targetLookAt.set(0, 1.65, W * 0.25);
     } else if (preset === 'led_wall_view') {
       this.targetCameraPos.set(4.8, 3.2, 5.4);
       this.targetLookAt.set(0, 2.5, 0);
@@ -564,8 +612,8 @@ export class SceneManager {
       this.targetLookAt.set(sideX - 0.9, 1.1, 0);
     } else if (preset === 'arcade_view') {
       const sideX = -(W / 2 - 1.35);
-      this.targetCameraPos.set(sideX - 3.6, 2.3, 3.2);
-      this.targetLookAt.set(sideX + 0.5, 1.3, 0);
+      this.targetCameraPos.set(sideX - 3.1, 2.0, 2.9);
+      this.targetLookAt.set(sideX + 0.35, 0.95, 0);
     } else if (preset === 'top') {
       this.targetCameraPos.set(0, Math.max(22, W * 1.9), 0.001);
       this.targetLookAt.set(0, 0, 0);
@@ -673,8 +721,10 @@ export class SceneManager {
     this.terraceStructure?.dispose();
     this.containerCluster?.dispose();
     this.ledWallTower?.dispose();
+    this.ledCanopyRoof?.dispose();
     this.gamingZonesCluster?.dispose();
     this.barCounterCluster?.dispose();
+    this.barFridgesCluster?.dispose();
     this.starfieldDome?.dispose();
     this.starrySkyTexture?.dispose();
     this.renderer.dispose();

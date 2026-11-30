@@ -49,13 +49,21 @@ export const TechnicalSpecsModal: React.FC<TechnicalSpecsModalProps> = ({
   const sideStairsWeight = stairsCount * 780;
   const aluminumTowersWeight = Math.round(4 * 2 * Math.PI * towerR * config.totalHeight * 12);
   const connectingTubesWeight = 4 * 110;
+  const ledCanopyWeight =
+    isLedArena && config.ledCanopyStyle !== 'none'
+      ? 4 * 95 + (config.ledCanopyStyle === 'triangular_faceted' ? 280 : 160)
+      : 0;
   const ledTowerWeight = 1850; // Steel truss + 4-sided 2.5x5m LED cabinets
-  const gamingRigsWeight = config.showGamingZones ? 2 * 65 + 2 * 115 : 0; // 2 Playseat + 2 Arcade
-  const barCountersWeight = config.showBarCounters ? barQty * Math.round(config.barCounterLength * 65) : 0;
+  const gamingRigsWeight = config.showGamingZones ? 2 * 65 + 2 * 45 : 0; // 2 Playseat + 2 Basi Pulsantiera Bizz
+  const barFridgesWeight =
+    isLedArena && config.showBarCounters && config.showBarFridges ? barQty * 2 * 95 : 0;
+  const barCountersWeight = config.showBarCounters
+    ? barQty * Math.round(config.barCounterLength * 65) + barFridgesWeight
+    : 0;
 
   const totalWeightTons = (
     ((isLedArena
-      ? ledTowerWeight + gamingRigsWeight
+      ? ledTowerWeight + gamingRigsWeight + ledCanopyWeight
       : containersTareWeight + ironRailingsWeight + sideStairsWeight) +
       aluminumTowersWeight +
       connectingTubesWeight +
@@ -80,6 +88,27 @@ export const TechnicalSpecsModal: React.FC<TechnicalSpecsModalProps> = ({
             qty: 4,
             unit: 'tubi',
           },
+          ...(config.ledCanopyStyle !== 'none'
+            ? [
+                {
+                  code: 'BEAM-PERIM-04',
+                  item: 'Barre Perimetrali Superiori tra le 4 Torri a Lattina (con Strip LED)',
+                  material: 'Tubo Acciaio Strutturale S355 Ø128mm + Flange Imbullonate ai Collari',
+                  qty: 4,
+                  unit: 'barre',
+                },
+                {
+                  code: 'ROOF-TRI-04',
+                  item: `Coperture Triangolari su Tetto (${config.ledCanopyStyle === 'triangular_sail' ? 'Vele Triangolari Pure' : 'Triangoli Completi 4 Lati'})`,
+                  material:
+                    config.ledCanopyMaterial === 'mirror_membrane'
+                      ? 'Telo Specchiato Architettonico (Mirror Chrome Tensile Membrane) + Costole in Acciaio'
+                      : `Membrana / Pannelli Triangolari Tensionati (${config.ledCanopyMaterial}) + Costole Acciaio`,
+                  qty: 4,
+                  unit: 'coperture',
+                },
+              ]
+            : []),
           ...(config.showGamingZones
             ? [
                 {
@@ -90,11 +119,11 @@ export const TechnicalSpecsModal: React.FC<TechnicalSpecsModalProps> = ({
                   unit: 'simulatori',
                 },
                 {
-                  code: 'ARC-CAB-02',
-                  item: 'Cabinati Arcade Upright Dual-Player (Lato Ovest) con Pedana LED',
-                  material: 'Cabinet Laccato CNC + Doppio Joystick + Display HD + Mirroring Live su LED Wall',
+                  code: 'BIZ-POD-02',
+                  item: 'Basi per Pulsantiera Bizz a Parallelepipedo (50×50cm · H 1.00m · Lato Ovest)',
+                  material: 'Colonna in Acciaio/Laminato Nero (0.50×0.50×1.00m) + 5 Bottoni Bizz Colorati LED + Collegamento Live LED Wall',
                   qty: 2,
-                  unit: 'cabinati',
+                  unit: 'basi bizz',
                 },
               ]
             : []),
@@ -175,6 +204,17 @@ export const TechnicalSpecsModal: React.FC<TechnicalSpecsModalProps> = ({
             qty: barQty,
             unit: 'station',
           },
+          ...(isLedArena && config.showBarFridges
+            ? [
+                {
+                  code: `FRG-BLK-${String(barQty * 2).padStart(2, '0')}`,
+                  item: `Frigo Vetrine Nere Illuminati nella Parte Bassa della Torre (2 / lato bar · 0.86×0.60×H2.18m)`,
+                  material: 'Scocca Nero Opaco + Porta Vetro Temperato Fumé + Ripiani Cromati + LED Interni Freddi',
+                  qty: barQty * 2,
+                  unit: 'frigo vetrine',
+                },
+              ]
+            : []),
           ...(config.showBarStools
             ? [
                 {
@@ -193,8 +233,16 @@ export const TechnicalSpecsModal: React.FC<TechnicalSpecsModalProps> = ({
   const handleCopySpecs = () => {
     const centerBlock = isLedArena
       ? `Torre LED Wall Centrale 4 Lati: ${config.ledWallWidth.toFixed(2)} x ${config.ledWallWidth.toFixed(2)} m · Altezza ${config.ledWallHeight.toFixed(2)} m (Proiezione: ${config.ledProjectionMode})
-Zone Gaming: Lato Est 2 Simulatori Playseat Racing · Lato Ovest 2 Cabinati Arcade Upright collegati in live sul LED Wall
-Collegamento Strutturale: 4 Tubi tra gli spigoli della Torre LED e la testa delle 4 lattine`
+Zone Gaming: Lato Est 2 Simulatori Playseat Racing · Lato Ovest 2 Basi per Pulsantiera Bizz (50×50cm · H 1.00m) con bottoni colorati collegate in live sul LED Wall
+Collegamento Strutturale: 4 Tubi tra gli spigoli della Torre LED e la testa delle 4 lattine${
+          config.ledCanopyStyle !== 'none'
+            ? `\nCoperture Tetto 4 Lati: ${config.ledCanopyStyle === 'triangular_sail' ? '4 Vele Triangolari' : '4 Coperture Triangolari Complete'} tra le barre e la Torre LED (Finitura: ${config.ledCanopyMaterial})`
+            : ''
+        }${
+          config.showBarCounters && config.showBarFridges
+            ? `\nRetrobanco Bar Integrato: Parte bassa con ${barQty * 2} Frigo Vetrine Nere incassati all'interno (2 per lato) · Parte alta con LED Wall dimezzato`
+            : ''
+        }`
       : `${unitCount} Container Base + ${unitCount} Terrazze Coperte: ${config.containerLength.toFixed(3)} x ${effectiveContainerW.toFixed(3)} m (H modulo ${config.containerHeight.toFixed(3)} m, Totale ${(config.containerHeight + config.terraceHeight).toFixed(3)} m)
 Finitura Container: ${config.containerColor}
 Tetto Terrazza: Lamiera Grecata con Linee LED Rosse Perimetrali (${config.terraceRoofLedEnabled ? 'Attive' : 'Spente'})
@@ -298,7 +346,7 @@ Generato con Configuratore 3D Struttura Architettonica
               </h2>
               <p className="text-xs text-slate-400">
                 {isLedArena
-                  ? `Padiglione ${config.totalWidth.toFixed(1)}x${config.totalWidth.toFixed(1)}m · Torre LED Wall 4 Lati (${config.ledWallWidth.toFixed(2)}x${config.ledWallHeight.toFixed(2)}m) · ${barQty} Bar · 2 Playseat · 2 Arcade`
+                  ? `Padiglione ${config.totalWidth.toFixed(1)}x${config.totalWidth.toFixed(1)}m · Torre LED Wall 4 Lati (${config.ledWallWidth.toFixed(2)}x${config.ledWallHeight.toFixed(2)}m) · ${barQty} Bar · 2 Playseat · 2 Pulsantiere Bizz`
                   : `Padiglione ${config.totalWidth.toFixed(1)}x${config.totalWidth.toFixed(1)}m (Lattine H${config.totalHeight.toFixed(0)}m) · ${unitCount} Container Base + ${unitCount} Terrazze (6.06x${effectiveContainerW.toFixed(2)}m)`}
               </p>
             </div>
@@ -325,12 +373,12 @@ Generato con Configuratore 3D Struttura Architettonica
                 <div>
                   <div className="text-xs font-semibold text-slate-200">
                     {isLedArena
-                      ? 'Rendering 3D Torre LED Wall 4 Lati + 2 Playseat & 2 Arcade'
+                      ? 'Rendering 3D Torre LED Wall 4 Lati + 2 Playseat & 2 Pulsantiere Bizz'
                       : `Rendering 3D ${unitCount} Container + ${unitCount} Terrazze & ${stairsCount === 1 ? '1 Scala' : '2 Scale'}`}
                   </div>
                   <div className="text-[11px] text-slate-400">
                     {isLedArena
-                      ? 'Torre centrale 2.50x5.00m proiettata live, 2 Station Bar, 2 Playseat Est e 2 Arcade Ovest'
+                      ? 'Torre centrale 2.50x5.00m proiettata live, 2 Station Bar, 2 Playseat Est e 2 Basi Pulsantiera Bizz Ovest (50×50cm H1m)'
                       : 'Colonne modulari preservate, LED rossi perimetrali e tubi alla testa delle lattine'}
                   </div>
                 </div>
@@ -370,7 +418,7 @@ Generato con Configuratore 3D Struttura Architettonica
                   <div className="font-mono text-lg font-bold text-emerald-400 mt-0.5">
                     2 + 2
                   </div>
-                  <div className="text-[10px] text-slate-500">2 Playseat (Est) + 2 Arcade (Ovest)</div>
+                  <div className="text-[10px] text-slate-500">2 Playseat (Est) + 2 Pulsantiere Bizz (Ovest)</div>
                 </div>
 
                 <div className="p-3 bg-slate-950/50 border border-slate-800/80 rounded-xl">
@@ -434,7 +482,7 @@ Generato con Configuratore 3D Struttura Architettonica
               <p className="text-slate-300 leading-relaxed">
                 {isLedArena ? (
                   <>
-                    Al centro del padiglione ({config.totalWidth.toFixed(1)}×{config.totalWidth.toFixed(1)}m) è posizionata la <strong>Torre LED Wall a 4 lati</strong> da {config.ledWallWidth.toFixed(2)}×{config.ledWallWidth.toFixed(2)}m alta {config.ledWallHeight.toFixed(2)}m collegata alle 4 lattine angolari tramite 4 tubi strutturali. I 2 banchi bar occupano i lati Nord/Sud, mentre i lati liberi ospitano <strong>2 simulatori Playseat Racing (Est)</strong> e <strong>2 cabinati Arcade (Ovest)</strong> proiettati in diretta su tutti e 4 gli schermi.
+                    Al centro del padiglione ({config.totalWidth.toFixed(1)}×{config.totalWidth.toFixed(1)}m) è posizionata la <strong>Torre LED Wall</strong> da {config.ledWallWidth.toFixed(2)}×{config.ledWallWidth.toFixed(2)}m alta {config.ledWallHeight.toFixed(2)}m collegata alle 4 lattine tramite 4 tubi strutturali. Sui 2 lati dei banchi bar (Nord/Sud) il LED Wall è tagliato a metà nella <strong>parte alta</strong> mentre la <strong>parte bassa ospita all&apos;interno 2 frigo vetrine nere per lato</strong>; i lati Est/Ovest ospitano <strong>2 simulatori Playseat Racing</strong> e <strong>2 basi per pulsantiera bizz (50×50cm · H 1.00m)</strong>.
                   </>
                 ) : (
                   <>

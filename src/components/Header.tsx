@@ -85,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
           }`}
         >
           <ShieldCheck className="w-3.5 h-3.5" />
-          {centerMode === 'led_wall_arena' ? 'Pedana & LED' : 'Terrazza & Ferro'}
+          {centerMode === 'led_wall_arena' ? 'Luci LED Torri & Bar' : 'Terrazza & Ferro'}
         </button>
 
         <button

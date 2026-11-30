@@ -15,8 +15,8 @@ const ACTIVE_ID_KEY = 'struktura3d_active_project_id_v2';
 export const BUILTIN_PROJECTS: SavedProject[] = [
   {
     id: 'preset-led-arena',
-    name: 'Torre LED Wall 4 Lati (2 Bar · 2 Playseat · 2 Arcade)',
-    notes: 'Torre LED Wall 2.5×5m al centro, 2 banchi bar (Nord/Sud), 2 simulatori Playseat (Est) e 2 cabinati Arcade (Ovest).',
+    name: 'Torre LED Wall 4 Lati (2 Bar · 2 Playseat · 2 Pulsantiere)',
+    notes: 'Torre LED Wall 2.5×5m al centro, 2 banchi bar (Nord/Sud), 2 simulatori Playseat (Est) e 2 basi per pulsantiera bizz 50×50cm H1m (Ovest).',
     updatedAt: '2026-11-29T09:30:00.000Z',
     isBuiltin: true,
     config: {

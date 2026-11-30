@@ -176,7 +176,7 @@ export const SavedProjectsModal: React.FC<SavedProjectsModalProps> = ({
               </div>
               <span className="text-[11px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded">
                 {currentConfig.centerMode === 'led_wall_arena'
-                  ? `LED Wall ${currentConfig.ledWallWidth.toFixed(1)}×${currentConfig.ledWallHeight.toFixed(0)}m · 2 Playseat + 2 Arcade`
+                  ? `LED Wall ${currentConfig.ledWallWidth.toFixed(1)}×${currentConfig.ledWallHeight.toFixed(0)}m · 2 Playseat + 2 Pulsantiere`
                   : `${currentConfig.containerCount} Container · ${currentConfig.stairSides === 'two_sides' ? '2 Scale' : '1 Scala'}`}{' '}
                 · {currentConfig.totalWidth.toFixed(1)}×{currentConfig.totalWidth.toFixed(1)}m · Bar {currentConfig.barCounterLength.toFixed(0)}m
               </span>
@@ -313,7 +313,7 @@ export const SavedProjectsModal: React.FC<SavedProjectsModalProps> = ({
                               LED Wall {(c.ledWallWidth || 2.5).toFixed(1)}×{(c.ledWallHeight || 5.0).toFixed(0)}m
                             </span>
                             <span>·</span>
-                            <span className="text-emerald-300">2 Playseat + 2 Arcade</span>
+                            <span className="text-emerald-300">2 Playseat + 2 Pulsantiere</span>
                           </>
                         ) : (
                           <>

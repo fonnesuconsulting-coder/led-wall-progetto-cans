@@ -4,16 +4,14 @@ import { StructureConfig } from '../types/config';
 /**
  * Gaming Zones positioned on the 2 bar-free sides of the pavilion:
  * - East Side (+X): 2 Playseat Racing Simulators on an illuminated sim-racing deck facing the central LED Wall
- * - West Side (-X): 2 Upright Arcade Cabinets on an illuminated arcade deck linked to the central LED Wall
+ * - West Side (-X): 2 Buzzer Podium Bases (0.50m x 0.50m x H 1.00m parallelepipeds with colored buttons on top) linked to the central LED Wall
  */
 export class GamingZonesCluster {
   public group: THREE.Group;
   public playseatGroup: THREE.Group;
   public arcadeGroup: THREE.Group;
 
-  private arcadeScreenCanvas: HTMLCanvasElement;
-  private arcadeScreenCtx: CanvasRenderingContext2D;
-  private arcadeScreenTex: THREE.CanvasTexture;
+  private buzzerButtonMats: THREE.MeshStandardMaterial[] = [];
   private lastDrawTime = -1;
 
   constructor(public config: StructureConfig, maxAnisotropy = 8) {
@@ -29,23 +27,16 @@ export class GamingZonesCluster {
     this.group.add(this.playseatGroup);
     this.group.add(this.arcadeGroup);
 
-    this.arcadeScreenCanvas = document.createElement('canvas');
-    this.arcadeScreenCanvas.width = 256;
-    this.arcadeScreenCanvas.height = 256;
-    this.arcadeScreenCtx = this.arcadeScreenCanvas.getContext('2d')!;
-    this.arcadeScreenTex = new THREE.CanvasTexture(this.arcadeScreenCanvas);
-    this.arcadeScreenTex.colorSpace = THREE.SRGBColorSpace;
-    this.arcadeScreenTex.anisotropy = maxAnisotropy;
-
     this.build(config);
-    this.drawArcadeScreen(0);
   }
 
   private build(config: StructureConfig) {
     this.playseatGroup.clear();
     this.arcadeGroup.clear();
+    this.buzzerButtonMats = [];
 
     if (!config.showGamingZones) return;
+    if (config.showBarCounters && config.barCounterPlacement === 'four_sides') return;
 
     const W = config.totalWidth; // e.g. 10.0m
     const sideOffset = W / 2 - 1.35; // ~3.65m from center (leaves clear space inside pavilion & clean distance to LED wall at ±1.25m)
@@ -55,8 +46,8 @@ export class GamingZonesCluster {
     // 1. EAST SIDE (+X): 2 PLAYSEAT RACING SIMULATORS (facing inward -X toward the East LED Wall screen)
     this.buildPlayseatZone(sideOffset, ledHalfW, isNight);
 
-    // 2. WEST SIDE (-X): 2 UPRIGHT ARCADE CABINETS (facing outward -X on West plaza, backed by West LED Wall projection)
-    this.buildArcadeZone(-sideOffset, -ledHalfW, isNight);
+    // 2. WEST SIDE (-X): 2 BUZZER PODIUM BASES (1.00m x 0.50m x 0.50m parallelepipeds with colored buttons)
+    this.buildBuzzerPodiumZone(-sideOffset, -ledHalfW, isNight);
   }
 
   private buildPlayseatZone(zoneX: number, ledEdgeX: number, isNight: boolean) {
@@ -250,7 +241,7 @@ export class GamingZonesCluster {
     return rig;
   }
 
-  private buildArcadeZone(zoneX: number, ledEdgeX: number, isNight: boolean) {
+  private buildBuzzerPodiumZone(zoneX: number, ledEdgeX: number, isNight: boolean) {
     const deckMat = new THREE.MeshStandardMaterial({
       color: 0x0f172a,
       metalness: 0.72,
@@ -263,7 +254,7 @@ export class GamingZonesCluster {
     });
     const pinkLedMat = new THREE.MeshBasicMaterial({ color: 0xec4899 });
 
-    // Raised Arcade Platform (1.60m deep x 4.20m long x 0.08m high)
+    // Raised Interactive Buzzer Deck (1.60m deep x 4.20m long x 0.08m high)
     const deck = new THREE.Mesh(new THREE.BoxGeometry(1.60, 0.08, 4.20), deckMat);
     deck.position.set(zoneX, 0.04, 0);
     deck.castShadow = true;
@@ -278,7 +269,7 @@ export class GamingZonesCluster {
     deckLed.position.set(zoneX, 0.025, 0);
     this.arcadeGroup.add(deckLed);
 
-    // Floor Projection Data Conduit linking Arcades -> Central LED Wall Base
+    // Floor Projection Data Conduit linking Buzzer Podiums -> Central LED Wall Base
     const conduitLen = Math.max(0.4, Math.abs(ledEdgeX - (zoneX + 0.80)));
     [-0.9, 0.9].forEach((cz) => {
       const conduit = new THREE.Mesh(
@@ -296,206 +287,182 @@ export class GamingZonesCluster {
       this.arcadeGroup.add(conduitGlow);
     });
 
-    // Two Upright Arcade Cabinets side-by-side at Z = -1.05m & +1.05m
-    [-1.05, 1.05].forEach((az, idx) => {
-      const cab = this.createArcadeCabinet(idx === 0 ? 0xec4899 : 0x22d3ee, isNight);
-      cab.position.set(zoneX + 0.10, 0.08, az);
-      // Face outward (-X) so walk-up visitors play with the West LED Wall projecting live behind them
-      cab.rotation.y = -Math.PI / 2;
-      this.arcadeGroup.add(cab);
+    // Two Buzzer Podium Bases side-by-side at Z = -1.05m & +1.05m
+    [-1.05, 1.05].forEach((pz, idx) => {
+      const podium = this.createBuzzerPodium(idx === 0 ? 0xec4899 : 0x22d3ee, isNight);
+      podium.position.set(zoneX, 0.08, pz);
+      // Face inward (+X toward the West LED Wall!) so players face the West LED Wall while pressing buzzers
+      podium.rotation.y = Math.PI / 2;
+      this.arcadeGroup.add(podium);
     });
   }
 
-  private createArcadeCabinet(accentHex: number, isNight: boolean): THREE.Group {
-    const cab = new THREE.Group();
-    const cabW = 0.78;
-    const cabH = 1.92;
-    const cabD = 0.76;
+  /**
+   * Parallelepiped Buzzer Podium Base:
+   * - Footprint: 0.50m x 0.50m
+   * - Height: 1.00m
+   * - Top surface: 5 colored illuminated buzzer buttons ("bottoni bizz colorati")
+   */
+  private createBuzzerPodium(accentHex: number, isNight: boolean): THREE.Group {
+    const podium = new THREE.Group();
+    const podW = 0.50;
+    const podD = 0.50;
+    const podH = 1.00;
 
+    const plinthMat = new THREE.MeshStandardMaterial({
+      color: 0x090d16,
+      metalness: 0.85,
+      roughness: 0.30,
+    });
     const bodyMat = new THREE.MeshStandardMaterial({
       color: 0x111827,
-      metalness: 0.45,
-      roughness: 0.42,
+      metalness: 0.55,
+      roughness: 0.38,
     });
-    const trimMat = new THREE.MeshBasicMaterial({ color: accentHex });
-    const deckMat = new THREE.MeshStandardMaterial({
+    const topPlateMat = new THREE.MeshStandardMaterial({
       color: 0x1e293b,
-      metalness: 0.6,
-      roughness: 0.3,
+      metalness: 0.78,
+      roughness: 0.24,
     });
-
-    // 1. Iconic Upright Arcade Side-Profile Shape (ExtrudeGeometry)
-    const profile = new THREE.Shape();
-    profile.moveTo(-cabD / 2, 0);
-    profile.lineTo(cabD / 2 - 0.08, 0);
-    profile.lineTo(cabD / 2 - 0.08, 0.90); // lower front
-    profile.lineTo(cabD / 2 + 0.08, 0.96); // jutting control deck
-    profile.lineTo(cabD / 2 + 0.08, 1.05);
-    profile.lineTo(cabD / 2 - 0.14, 1.10); // recessed screen lower edge
-    profile.lineTo(cabD / 2 - 0.22, 1.66); // recessed screen top edge
-    profile.lineTo(cabD / 2 - 0.02, 1.72); // marquee overhang bottom
-    profile.lineTo(cabD / 2 - 0.06, cabH); // marquee top
-    profile.lineTo(-cabD / 2, cabH);
-    profile.closePath();
-
-    const sideGeo = new THREE.ExtrudeGeometry(profile, {
-      depth: 0.035,
-      bevelEnabled: true,
-      bevelThickness: 0.008,
-      bevelSize: 0.008,
-      bevelSegments: 2,
+    const chromeMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      metalness: 0.95,
+      roughness: 0.14,
     });
+    const accentLedMat = new THREE.MeshBasicMaterial({ color: accentHex });
 
-    // Left & Right side walls
-    [-cabW / 2, cabW / 2 - 0.035].forEach((sx) => {
-      const side = new THREE.Mesh(sideGeo, bodyMat);
-      side.rotation.y = -Math.PI / 2;
-      side.position.set(sx + 0.035, 0, 0);
-      side.castShadow = true;
-      side.receiveShadow = true;
-      cab.add(side);
-    });
+    // 1. Base Anchoring Plinth (0.54m x 0.05m x 0.54m)
+    const plinthH = 0.05;
+    const plinth = new THREE.Mesh(
+      new THREE.BoxGeometry(podW + 0.04, plinthH, podD + 0.04),
+      plinthMat
+    );
+    plinth.position.y = plinthH / 2;
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    podium.add(plinth);
 
-    // 2. Main Cabinet Back/Body Box
-    const core = new THREE.Mesh(
-      new THREE.BoxGeometry(cabW - 0.06, cabH - 0.04, cabD - 0.22),
+    // 2. Main Parallelepiped Column (0.50m x 0.91m x 0.50m)
+    const colH = podH - plinthH - 0.04; // 0.91m
+    const column = new THREE.Mesh(
+      new THREE.BoxGeometry(podW, colH, podD),
       bodyMat
     );
-    core.position.set(0, cabH / 2, -0.06);
-    core.castShadow = true;
-    cab.add(core);
+    column.position.y = plinthH + colH / 2;
+    column.castShadow = true;
+    column.receiveShadow = true;
+    podium.add(column);
 
-    // 3. Lower Front Panel & Glowing Coin Door Slots
-    const lowerFront = new THREE.Mesh(
-      new THREE.BoxGeometry(cabW - 0.06, 0.90, 0.04),
-      bodyMat
-    );
-    lowerFront.position.set(0, 0.45, cabD / 2 - 0.10);
-    cab.add(lowerFront);
-
-    const coinDoor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 0.36, 0.03),
-      deckMat
-    );
-    coinDoor.position.set(0, 0.45, cabD / 2 - 0.08);
-    cab.add(coinDoor);
-
-    [-0.06, 0.06].forEach((cx) => {
-      const coinSlot = new THREE.Mesh(
-        new THREE.BoxGeometry(0.05, 0.07, 0.02),
-        new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+    // 4 Vertical Corner LED Accent Strips along the parallelepiped edges
+    [
+      [-1, -1],
+      [-1, 1],
+      [1, -1],
+      [1, 1],
+    ].forEach(([sx, sz]) => {
+      const cornerLed = new THREE.Mesh(
+        new THREE.BoxGeometry(0.018, colH - 0.06, 0.018),
+        accentLedMat
       );
-      coinSlot.position.set(cx, 0.50, cabD / 2 - 0.062);
-      cab.add(coinSlot);
+      cornerLed.position.set(
+        sx * (podW / 2 - 0.002),
+        plinthH + colH / 2,
+        sz * (podD / 2 - 0.002)
+      );
+      podium.add(cornerLed);
     });
 
-    // 4. Control Deck with 2 Joysticks & Glowing Arcade Push-Buttons
-    const ctrlDeck = new THREE.Mesh(
-      new THREE.BoxGeometry(cabW - 0.06, 0.09, 0.26),
-      deckMat
+    // Horizontal Glowing Waist Band on front & back
+    const waistStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(podW + 0.008, 0.022, podD + 0.008),
+      accentLedMat
     );
-    ctrlDeck.position.set(0, 0.99, cabD / 2 - 0.03);
-    cab.add(ctrlDeck);
+    waistStrip.position.y = podH - 0.14;
+    podium.add(waistStrip);
 
-    const ctrlEdge = new THREE.Mesh(
-      new THREE.BoxGeometry(cabW - 0.04, 0.02, 0.02),
-      trimMat
+    // 3. Top Control Deck Plate (0.52m x 0.04m x 0.52m -> top surface at exactly Y = 1.00m)
+    const topH = 0.04;
+    const topPlate = new THREE.Mesh(
+      new THREE.BoxGeometry(podW + 0.02, topH, podD + 0.02),
+      topPlateMat
     );
-    ctrlEdge.position.set(0, 0.99, cabD / 2 + 0.10);
-    cab.add(ctrlEdge);
+    topPlate.position.y = podH - topH / 2;
+    topPlate.castShadow = true;
+    topPlate.receiveShadow = true;
+    podium.add(topPlate);
 
-    // Player 1 & Player 2 Joysticks + Button clusters
-    const stickMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.2 });
-    const btnColors = [0xef4444, 0x38bdf8, 0xfacc15, 0x22c55e];
-    [-0.22, 0.10].forEach((px) => {
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 8), stickMat);
-      shaft.position.set(px, 1.07, cabD / 2);
-      cab.add(shaft);
+    const topBezel = new THREE.Mesh(
+      new THREE.BoxGeometry(podW + 0.028, 0.012, podD + 0.028),
+      chromeMat
+    );
+    topBezel.position.y = podH - topH + 0.004;
+    podium.add(topBezel);
 
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), trimMat);
-      ball.position.set(px, 1.11, cabD / 2);
-      cab.add(ball);
+    // 4. Colored Buzzer Buttons ("Bottoni Bizz Colorati") mounted on the 50x50cm top surface
+    const buttons: { x: number; z: number; r: number; color: number }[] = [
+      { x: -0.135, z: -0.135, r: 0.052, color: 0xef4444 }, // Rosso
+      { x: 0.135, z: -0.135, r: 0.052, color: 0x38bdf8 }, // Blu/Ciano
+      { x: -0.135, z: 0.135, r: 0.052, color: 0xfacc15 }, // Giallo
+      { x: 0.135, z: 0.135, r: 0.052, color: 0x22c55e }, // Verde
+      { x: 0, z: 0, r: 0.068, color: 0xec4899 }, // Bizz Centrale Magenta
+    ];
 
-      for (let b = 0; b < 4; b++) {
-        const btn = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.015, 0.015, 0.014, 10),
-          new THREE.MeshBasicMaterial({ color: btnColors[b] })
-        );
-        btn.position.set(px + 0.08 + (b % 2) * 0.045, 1.04, cabD / 2 - 0.02 + Math.floor(b / 2) * 0.045);
-        cab.add(btn);
-      }
+    buttons.forEach((b) => {
+      // Chrome collar bezel sitting on top of the 1.00m surface
+      const ring = new THREE.Mesh(
+        new THREE.CylinderGeometry(b.r * 1.15, b.r * 1.24, 0.022, 24),
+        chromeMat
+      );
+      ring.position.set(b.x, podH + 0.011, b.z);
+      ring.castShadow = true;
+      podium.add(ring);
+
+      // Colored illuminated buzzer plunger + dome cap
+      const btnMat = new THREE.MeshStandardMaterial({
+        color: b.color,
+        emissive: new THREE.Color(b.color),
+        emissiveIntensity: isNight ? 1.15 : 0.45,
+        roughness: 0.18,
+        metalness: 0.15,
+      });
+      this.buzzerButtonMats.push(btnMat);
+
+      const plunger = new THREE.Mesh(
+        new THREE.CylinderGeometry(b.r * 0.94, b.r * 0.98, 0.042, 24),
+        btnMat
+      );
+      plunger.position.set(b.x, podH + 0.032, b.z);
+      plunger.castShadow = true;
+      podium.add(plunger);
+
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(b.r * 0.94, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.45),
+        btnMat
+      );
+      dome.scale.y = 0.35;
+      dome.position.set(b.x, podH + 0.051, b.z);
+      podium.add(dome);
     });
-
-    // 5. Recessed Angled Glowing Arcade Monitor Screen
-    const screenMat = new THREE.MeshStandardMaterial({
-      map: this.arcadeScreenTex,
-      emissiveMap: this.arcadeScreenTex,
-      emissive: new THREE.Color(0xffffff),
-      emissiveIntensity: isNight ? 1.5 : 1.0,
-      roughness: 0.15,
-    });
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(cabW - 0.14, 0.52), screenMat);
-    screen.position.set(0, 1.38, cabD / 2 - 0.18);
-    screen.rotation.x = -0.16;
-    cab.add(screen);
-
-    // 6. Backlit Top Marquee Lightbox
-    const marquee = new THREE.Mesh(
-      new THREE.BoxGeometry(cabW - 0.06, 0.19, 0.04),
-      trimMat
-    );
-    marquee.position.set(0, 1.81, cabD / 2 - 0.04);
-    marquee.rotation.x = 0.16;
-    cab.add(marquee);
 
     if (isNight) {
-      const cabGlow = new THREE.PointLight(accentHex, 1.1, 3.0);
-      cabGlow.position.set(0, 1.45, cabD / 2 + 0.25);
-      cab.add(cabGlow);
+      const podGlow = new THREE.PointLight(accentHex, 1.0, 2.6);
+      podGlow.position.set(0, podH + 0.22, 0);
+      podium.add(podGlow);
     }
 
-    return cab;
+    return podium;
   }
 
   public animate(timeMs: number) {
-    if (timeMs - this.lastDrawTime < 85) return;
+    if (timeMs - this.lastDrawTime < 50) return;
     this.lastDrawTime = timeMs;
-    this.drawArcadeScreen(timeMs * 0.001);
-  }
+    const t = timeMs * 0.001;
+    const baseIntensity = this.config.environmentMode === 'night' ? 1.05 : 0.42;
 
-  private drawArcadeScreen(t: number) {
-    const ctx = this.arcadeScreenCtx;
-    const S = 256;
-    ctx.fillStyle = '#090418';
-    ctx.fillRect(0, 0, S, S);
-
-    // Neon grid
-    ctx.strokeStyle = 'rgba(236, 72, 153, 0.45)';
-    ctx.lineWidth = 1.5;
-    for (let y = 140; y < S; y += 22) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(S, y);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = '#22d3ee';
-    ctx.font = 'bold 18px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('ARCADE LIVE', S / 2, 36);
-
-    // Moving pixel fighters / ships
-    const bx = S / 2 + Math.sin(t * 2.8) * 65;
-    ctx.fillStyle = '#facc15';
-    ctx.fillRect(bx - 16, 86, 32, 18);
-    ctx.fillStyle = '#ec4899';
-    ctx.fillRect(S - bx - 16, 120, 32, 18);
-
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = 'bold 13px "JetBrains Mono", monospace';
-    ctx.fillText('LINKED TO LED WALL', S / 2, 224);
-
-    this.arcadeScreenTex.needsUpdate = true;
+    this.buzzerButtonMats.forEach((mat, idx) => {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3.8 + idx * 1.1);
+      mat.emissiveIntensity = baseIntensity + pulse * 0.55;
+    });
   }
 
   public update(config: StructureConfig) {
@@ -509,7 +476,6 @@ export class GamingZonesCluster {
   }
 
   public dispose() {
-    this.arcadeScreenTex.dispose();
     this.group.traverse((obj) => {
       if ((obj as THREE.Mesh).isMesh) {
         const mesh = obj as THREE.Mesh;

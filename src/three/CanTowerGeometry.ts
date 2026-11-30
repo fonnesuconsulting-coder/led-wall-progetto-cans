@@ -16,8 +16,9 @@ export class CanTower {
   private bodyMaterial!: THREE.MeshPhysicalMaterial;
   private rimMaterial!: THREE.MeshStandardMaterial;
   private beaconLight!: THREE.PointLight;
-  private haloMat!: THREE.MeshBasicMaterial;
-  private baseLedMat!: THREE.MeshBasicMaterial;
+  private haloMat!: THREE.MeshStandardMaterial;
+  private shoulderLedMat!: THREE.MeshStandardMaterial;
+  private baseLedMat!: THREE.MeshStandardMaterial;
   private baseSpotLight!: THREE.SpotLight;
 
   constructor(
@@ -63,23 +64,38 @@ export class CanTower {
     }
 
     // Architectural Base LED Halo Ring
-    const baseHaloGeo = new THREE.TorusGeometry(R * 1.14, 0.018, 8, 36);
-    this.baseLedMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(config.towerSpotlightColor || '#38bdf8') });
+    const ledColor = new THREE.Color(config.towerSpotlightColor || '#38bdf8');
+    const isNight = config.environmentMode === 'night';
+    const intensityFactor = config.towerSpotlightEnabled
+      ? (config.towerSpotlightIntensity ?? 3.5) / 3.5
+      : 0;
+    const ledEmissiveIntensity = config.towerSpotlightEnabled
+      ? (isNight ? 2.4 : 1.25) * intensityFactor
+      : 0;
+
+    const baseHaloGeo = new THREE.TorusGeometry(R * 1.14, 0.02, 10, 36);
+    this.baseLedMat = new THREE.MeshStandardMaterial({
+      color: config.towerSpotlightEnabled ? ledColor.clone().multiplyScalar(0.35) : new THREE.Color(0x1e293b),
+      emissive: ledColor,
+      emissiveIntensity: ledEmissiveIntensity,
+      roughness: 0.25,
+      metalness: 0.2,
+    });
     const baseHalo = new THREE.Mesh(baseHaloGeo, this.baseLedMat);
     baseHalo.rotation.x = Math.PI / 2;
-    baseHalo.position.y = plinthHeight + 0.02;
+    baseHalo.position.y = plinthHeight + 0.022;
     this.group.add(baseHalo);
 
     // Dedicated upward wash spotlight from base of tower
-    const isNight = config.environmentMode === 'night';
     const initBaseIntensity = config.towerSpotlightEnabled
-      ? (isNight ? (config.towerSpotlightIntensity || 3.5) * 1.8 : (config.towerSpotlightIntensity || 3.5) * 0.4)
+      ? (isNight ? (config.towerSpotlightIntensity ?? 3.5) * 1.8 : (config.towerSpotlightIntensity ?? 3.5) * 0.45)
       : 0;
+    const spotAngleRad = THREE.MathUtils.degToRad(config.towerSpotlightAngle || 45);
     this.baseSpotLight = new THREE.SpotLight(
-      new THREE.Color(config.towerSpotlightColor || '#38bdf8'),
+      ledColor,
       initBaseIntensity,
       H * 1.6,
-      Math.PI / 3.8,
+      spotAngleRad,
       0.65,
       1.1
     );
@@ -179,7 +195,7 @@ export class CanTower {
     this.spiralStairsGroup.visible = config.showSpiralStairs;
     this.group.add(this.spiralStairsGroup);
 
-    // 11. Sleek Upper Structural Collar near top shoulder of Can Tower (H - 0.42) where connecting tubes attach
+    // 11. Sleek Upper Structural Collar near top shoulder of Can Tower (H - 0.42) + Upper LED Collar Ring
     const collarGeo = new THREE.CylinderGeometry(R * 0.99, R * 1.02, 0.10, 36);
     const collarMat = new THREE.MeshStandardMaterial({
       color: 0x0f172a,
@@ -190,16 +206,35 @@ export class CanTower {
     collar.position.y = H - 0.42;
     this.group.add(collar);
 
+    const shoulderHaloGeo = new THREE.TorusGeometry(R * 1.015, 0.014, 8, 36);
+    this.shoulderLedMat = new THREE.MeshStandardMaterial({
+      color: config.towerSpotlightEnabled ? ledColor.clone().multiplyScalar(0.35) : new THREE.Color(0x1e293b),
+      emissive: ledColor,
+      emissiveIntensity: ledEmissiveIntensity,
+      roughness: 0.25,
+      metalness: 0.2,
+    });
+    const shoulderHalo = new THREE.Mesh(shoulderHaloGeo, this.shoulderLedMat);
+    shoulderHalo.rotation.x = Math.PI / 2;
+    shoulderHalo.position.y = H - 0.475;
+    this.group.add(shoulderHalo);
+
     // 12. Rooftop Beacon / Architectural Halo
-    const haloGeo = new THREE.TorusGeometry(topNeckRadius * 0.9, 0.012, 8, 24);
-    this.haloMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(config.towerSpotlightColor || '#38bdf8') });
+    const haloGeo = new THREE.TorusGeometry(topNeckRadius * 0.92, 0.015, 10, 32);
+    this.haloMat = new THREE.MeshStandardMaterial({
+      color: config.towerSpotlightEnabled ? ledColor.clone().multiplyScalar(0.35) : new THREE.Color(0x1e293b),
+      emissive: ledColor,
+      emissiveIntensity: ledEmissiveIntensity,
+      roughness: 0.25,
+      metalness: 0.2,
+    });
     const halo = new THREE.Mesh(haloGeo, this.haloMat);
     halo.rotation.x = Math.PI / 2;
     halo.position.y = H + 0.01;
     this.group.add(halo);
 
-    const initialIntensity = config.towerSpotlightEnabled ? (config.towerSpotlightIntensity / 3.5) : 0;
-    this.beaconLight = new THREE.PointLight(new THREE.Color(config.towerSpotlightColor || '#38bdf8'), initialIntensity, 8);
+    const initialIntensity = config.towerSpotlightEnabled ? ((config.towerSpotlightIntensity ?? 3.5) / 3.5) : 0;
+    this.beaconLight = new THREE.PointLight(ledColor, initialIntensity, 8);
     this.beaconLight.position.set(0, H + 0.2, 0);
     this.group.add(this.beaconLight);
   }
@@ -358,36 +393,54 @@ export class CanTower {
   }
 
   public update(config: StructureConfig, maxAnisotropy: number) {
-    // Re-create materials with new finish / brand text
-    this.createMaterials(config, maxAnisotropy);
-    this.labelMesh.material = this.bodyMaterial;
+    // Only regenerate can label textures if finish or brand text actually changed
+    if (
+      this.config.canFinish !== config.canFinish ||
+      this.config.canBrandText !== config.canBrandText
+    ) {
+      const oldMat = this.bodyMaterial;
+      this.createMaterials(config, maxAnisotropy);
+      this.labelMesh.material = this.bodyMaterial;
+      oldMat?.map?.dispose();
+      oldMat?.dispose();
+    }
+
+    this.config = config;
     this.pullTabGroup.visible = config.showPullTab;
     this.spiralStairsGroup.visible = config.showSpiralStairs;
 
-    // Update architectural beacon, top halo, base LED ring and base spotlight
+    // Update architectural beacon, top halo, shoulder ring, base LED ring and base spotlight
     const col = new THREE.Color(config.towerSpotlightColor || '#38bdf8');
     const isNight = config.environmentMode === 'night';
+    const factor = config.towerSpotlightEnabled ? (config.towerSpotlightIntensity ?? 3.5) / 3.5 : 0;
+    const emissiveVal = config.towerSpotlightEnabled
+      ? (isNight ? 2.4 : config.environmentMode === 'sunset' ? 1.8 : 1.25) * factor
+      : 0;
+    const offColor = new THREE.Color(0x1e293b);
+    const activeBaseColor = col.clone().multiplyScalar(0.35);
 
-    if (this.beaconLight && this.haloMat) {
+    [this.haloMat, this.shoulderLedMat, this.baseLedMat].forEach((mat) => {
+      if (!mat) return;
+      mat.color.copy(config.towerSpotlightEnabled && factor > 0 ? activeBaseColor : offColor);
+      mat.emissive.copy(col);
+      mat.emissiveIntensity = emissiveVal;
+    });
+
+    if (this.beaconLight) {
       this.beaconLight.color.copy(col);
-      this.haloMat.color.copy(col);
-
       if (config.towerSpotlightEnabled) {
-        const factor = (config.towerSpotlightIntensity ?? 3.5) / 3.5;
-        const baseMode = isNight ? 5.0 : config.environmentMode === 'sunset' ? 1.4 : 0.4;
+        const baseMode = isNight ? 5.0 : config.environmentMode === 'sunset' ? 1.4 : 0.45;
         this.beaconLight.intensity = baseMode * factor;
       } else {
         this.beaconLight.intensity = 0;
       }
     }
 
-    if (this.baseLedMat && this.baseSpotLight) {
-      this.baseLedMat.color.copy(col);
+    if (this.baseSpotLight) {
       this.baseSpotLight.color.copy(col);
-
+      this.baseSpotLight.angle = THREE.MathUtils.degToRad(config.towerSpotlightAngle || 45);
       if (config.towerSpotlightEnabled) {
-        const factor = (config.towerSpotlightIntensity ?? 3.5) / 3.5;
-        const baseMode = isNight ? 6.5 : config.environmentMode === 'sunset' ? 1.8 : 0.5;
+        const baseMode = isNight ? 6.5 : config.environmentMode === 'sunset' ? 1.8 : 0.55;
         this.baseSpotLight.intensity = baseMode * factor;
       } else {
         this.baseSpotLight.intensity = 0;
